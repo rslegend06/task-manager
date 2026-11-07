@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Tasks">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="Tasks">
+  <title>Tasks</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar" id="topbar">
+      <div class="topbar-inner">
+        <span class="topbar-title" aria-hidden="true">Tasks</span>
+        <button class="icon-button manage-button" id="manageCategories" type="button" aria-label="Manage categories" title="Manage categories">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="intro" aria-labelledby="largeTitle">
+        <p class="eyebrow" id="todayLabel"></p>
+        <h1 id="largeTitle">Tasks</h1>
+      </section>
+
+      <label class="search-field" for="searchInput">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.4 4.4"/></svg>
+        <input id="searchInput" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search">
+        <button class="search-clear" id="clearSearch" type="button" aria-label="Clear search" hidden>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="m7 7 6 6m0-6-6 6"/></svg>
+        </button>
+      </label>
+
+      <section class="category-section" aria-label="Filter by category">
+        <div class="section-heading">
+          <h2>My Lists</h2>
+          <button class="text-button" id="manageCategoriesInline" type="button">Edit</button>
+        </div>
+        <div class="category-chips" id="categoryChips" role="group" aria-label="Categories"></div>
+      </section>
+
+      <div class="filter-row">
+        <div class="segmented-control" id="statusFilters" role="group" aria-label="Filter by task status">
+          <span class="segment-thumb" aria-hidden="true"></span>
+          <button class="segment-button" type="button" data-status="all" aria-pressed="true">All</button>
+          <button class="segment-button" type="button" data-status="active" aria-pressed="false">Active</button>
+          <button class="segment-button" type="button" data-status="completed" aria-pressed="false">Completed</button>
+        </div>
+        <button class="clear-completed" id="clearCompleted" type="button" hidden>Clear Completed</button>
+      </div>
+
+      <p class="task-count" id="taskCount" aria-live="polite" aria-atomic="true"></p>
+      <p class="sr-only" id="filterAnnouncement" aria-live="polite"></p>
+
+      <section class="task-section" aria-label="Tasks">
+        <ul class="task-list" id="taskList"></ul>
+        <div class="empty-state" id="emptyState" hidden>
+          <svg class="empty-illustration" viewBox="0 0 160 140" role="img" aria-label="A checklist with a sparkle">
+            <path class="empty-paper" d="M38 19h65a9 9 0 0 1 9 9v87a9 9 0 0 1-9 9H38a9 9 0 0 1-9-9V28a9 9 0 0 1 9-9Z"/>
+            <path class="empty-line" d="M48 45h48M48 68h48M48 91h35"/>
+            <circle class="empty-check" cx="39" cy="45" r="5"/><circle class="empty-check" cx="39" cy="68" r="5"/><circle class="empty-check" cx="39" cy="91" r="5"/>
+            <path class="empty-sparkle" d="M125 30v18m-9-9h18m-39 72v12m-6-6h12"/>
+            <path class="empty-sparkle" d="m120 74 3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z"/>
+          </svg>
+          <h2 id="emptyTitle">No Tasks</h2>
+          <p id="emptySubtitle">Tap + New Reminder to add your first task.</p>
+        </div>
+      </section>
+
+      <div class="bottom-spacer" aria-hidden="true"></div>
+    </main>
+
+    <footer class="bottom-toolbar">
+      <div class="toolbar-inner">
+        <button class="new-task-button" id="newTask" type="button">
+          <span class="plus-icon" aria-hidden="true">+</span><span>New Reminder</span>
+        </button>
+        <span class="toolbar-hint" id="toolbarHint"></span>
+      </div>
+    </footer>
+  </div>
+
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+  <section class="bottom-sheet" id="taskSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-describedby="sheetDescription" hidden>
+    <div class="sheet-grabber-area" data-drag-handle><span class="sheet-grabber"></span></div>
+    <div class="sheet-header">
+      <button class="sheet-action muted" id="cancelTask" type="button">Cancel</button>
+      <h2 id="sheetTitle">New Reminder</h2>
+      <button class="sheet-action" id="saveTask" type="button">Add</button>
+    </div>
+    <p class="sr-only" id="sheetDescription">Add or edit a task and its details.</p>
+    <form class="sheet-content" id="taskForm" novalidate>
+      <label class="task-title-field" for="taskTitle">
+        <span class="sr-only">Task title</span>
+        <input id="taskTitle" name="title" type="text" maxlength="200" placeholder="What needs to get done?" autocomplete="off" required>
+      </label>
+      <label class="notes-field" for="taskNotes">
+        <span class="sr-only">Notes</span>
+        <textarea id="taskNotes" name="notes" rows="3" placeholder="Notes"></textarea>
+      </label>
+      <p class="inline-error" id="taskError" role="alert" hidden>Please enter a title.</p>
+
+      <div class="form-group">
+        <label class="form-row" for="taskCategory">
+          <span>List</span>
+          <select id="taskCategory" name="category"></select>
+        </label>
+        <div class="form-row due-row">
+          <label for="dueToggle">Add due date</label>
+          <button class="ios-switch" id="dueToggle" type="button" role="switch" aria-checked="false" aria-label="Add due date"><span></span></button>
+        </div>
+        <label class="form-row date-row" for="taskDueDate" hidden>
+          <span>Due</span>
+          <input id="taskDueDate" name="dueDate" type="date">
+        </label>
+        <label class="form-row" for="taskPriority">
+          <span>Priority</span>
+          <select id="taskPriority" name="priority">
+            <option value="none">None</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
+          </select>
+        </label>
+      </div>
+      <button class="delete-task-button" id="deleteTask" type="button" hidden>Delete Reminder</button>
+    </form>
+  </section>
+
+  <section class="bottom-sheet category-sheet" id="categorySheet" role="dialog" aria-modal="true" aria-labelledby="categorySheetTitle" hidden>
+    <div class="sheet-grabber-area" data-drag-handle><span class="sheet-grabber"></span></div>
+    <div class="sheet-header">
+      <button class="sheet-action muted" id="closeCategories" type="button">Close</button>
+      <h2 id="categorySheetTitle">Edit Lists</h2>
+      <span class="header-spacer" aria-hidden="true"></span>
+    </div>
+    <div class="category-manager-content">
+      <p class="manager-caption">Personalize your lists. Tasks stay in Uncategorized if you delete a list.</p>
+      <div class="category-manager-list" id="categoryManagerList"></div>
+      <p class="inline-error" id="categoryError" role="alert" hidden></p>
+      <form class="add-category-form" id="addCategoryForm" novalidate>
+        <label class="sr-only" for="newCategoryName">New list name</label>
+        <input id="newCategoryName" maxlength="30" placeholder="New list name" autocomplete="off">
+        <button type="submit" class="add-category-button" aria-label="Add list">+</button>
+      </form>
+      <div class="new-category-colors" id="newCategoryColors" role="group" aria-label="New list color"></div>
+    </div>
+  </section>
+
+  <dialog class="confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <div class="confirm-content">
+      <h2 id="confirmTitle">Clear Completed?</h2>
+      <p id="confirmMessage">Completed tasks will be permanently removed.</p>
+      <div class="confirm-actions">
+        <button class="confirm-cancel" id="confirmCancel" type="button">Cancel</button>
+        <button class="confirm-accept" id="confirmAccept" type="button">Clear</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
